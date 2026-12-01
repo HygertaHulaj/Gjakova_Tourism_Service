@@ -1,0 +1,15 @@
+# Optional overlay for the local development backend only.
+services:
+  backend:
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?Set SMTP_USER in the root .env}
+      SMTP_FROM: ${SMTP_FROM:-}
+    secrets:
+      - smtp_pass
+    networks: [internal, web]
+
+secrets:
+  smtp_pass:
+    file: ./secrets/smtp_pass

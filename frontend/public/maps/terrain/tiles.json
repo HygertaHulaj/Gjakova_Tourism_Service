@@ -1,0 +1,16 @@
+{
+  "bounds": [
+    20.35,
+    42.28,
+    20.61,
+    42.43
+  ],
+  "minzoom": 8,
+  "maxzoom": 13,
+  "encoding": "terrarium",
+  "elevation_range_m": [
+    297.5,
+    997.0
+  ],
+  "attribution": "Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+}

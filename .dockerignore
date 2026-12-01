@@ -1,0 +1,12 @@
+# Build context of the web image (infrastructure/nginx/Dockerfile, context = repository root).
+# Allow-list: only the frontend sources and the nginx configuration are sent to the builder.
+*
+!frontend
+!infrastructure/nginx
+frontend/node_modules
+frontend/dist
+frontend/coverage
+frontend/test-results
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

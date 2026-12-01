@@ -1,0 +1,28 @@
+# Development only: PostgreSQL. The backend and frontend run on the host (see README).
+# Production and staging use docker-compose.prod.yml (docs/DEPLOYMENT.md).
+name: stacknova
+
+services:
+  db:
+    # pgvector build of PostgreSQL 16: identical to postgres:16 until the extension is enabled (ADR-14).
+    image: pgvector/pgvector:pg16
+    container_name: stacknova_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stacknova}
+      POSTGRES_USER: ${POSTGRES_USER:-stacknova}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+    ports:
+      # Loopback only, never all interfaces. 5435 avoids clashes with GrantFlow (5434) and ArtizanE (5433).
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - stacknova_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  stacknova_postgres_data:

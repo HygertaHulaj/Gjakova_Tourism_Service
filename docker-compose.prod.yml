@@ -1,0 +1,164 @@
+# Production (and staging) stack (ADR-43, docs/DEPLOYMENT.md). Development uses docker-compose.yml (database only).
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Only the web server is reachable from outside (ports 80/443). PostgreSQL has no published port and sits on an
+# internal network without internet access. Secrets are files in ./secrets (never environment variables).
+
+name: stacknova-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  db:
+    # The official entrypoint needs its default capabilities (it prepares file ownership, then drops to "postgres").
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stacknova}
+      POSTGRES_USER: ${POSTGRES_USER:-stacknova}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+      - app_db_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./infrastructure/postgres/sql:/stacknova-sql:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    shm_size: 256m
+    logging: *logging
+
+  # One-shot: brings the schema up to date as the database owner, then exits. The API waits for it.
+  migrate:
+    image: stacknova-backend:${STACKNOVA_VERSION:-latest}
+    build:
+      context: ./backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    env_file: ${STACKNOVA_ENV_FILE:-.env.production}
+    secrets:
+      - source: migrate_database_url
+        target: database_url
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    <<: *hardening
+    logging: *logging
+
+  backend:
+    image: stacknova-backend:${STACKNOVA_VERSION:-latest}
+    build:
+      context: ./backend
+    env_file: ${STACKNOVA_ENV_FILE:-.env.production}
+    environment:
+      MEDIA_DIR: /data/media
+      PRIVATE_MEDIA_DIR: /data/private-media
+      # The web server's fixed address: only it may set X-Forwarded-For (ADR-23).
+      TRUSTED_PROXY_IPS: 172.30.10.10
+    secrets:
+      - source: database_url
+        target: database_url
+      - source: ai_api_key
+        target: ai_api_key
+    volumes:
+      - media_data:/data/media
+      - private_media_data:/data/private-media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      internal: {}
+      edge:
+        ipv4_address: 172.30.10.20
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    <<: *hardening
+    logging: *logging
+
+  web:
+    image: stacknova-web:${STACKNOVA_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: infrastructure/nginx/Dockerfile
+      args:
+        VITE_MAP_TILE_URL: ${VITE_MAP_TILE_URL:-}
+        VITE_MAP_TILE_ATTRIBUTION: ${VITE_MAP_TILE_ATTRIBUTION:-}
+        VITE_MAP_MAX_ZOOM: ${VITE_MAP_MAX_ZOOM:-}
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?Set SERVER_NAME in .env.production}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in .env.production}
+      MAP_TILE_ORIGIN: ${MAP_TILE_ORIGIN:-}
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+      - "${HTTPS_PORT:-443}:8443"
+    volumes:
+      - media_data:/data/media:ro
+      - ./certs:/etc/nginx/certs:ro
+      - acme_challenges:/var/www/acme:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      edge:
+        ipv4_address: 172.30.10.10
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:uid=101,gid=101
+    <<: *hardening
+    logging: *logging
+
+networks:
+  # No internet access, nothing published: the database and the migration job live here.
+  internal:
+    internal: true
+  # The web server and the API (which may need outbound HTTPS for a hosted AI provider).
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+
+volumes:
+  postgres_data:
+  media_data:
+  private_media_data:
+  acme_challenges:
+
+# Created by infrastructure/scripts/init-secrets.sh (files readable only by the owner, never committed).
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+  app_db_password:
+    file: ./secrets/app_db_password
+  database_url:
+    file: ./secrets/database_url
+  migrate_database_url:
+    file: ./secrets/migrate_database_url
+  ai_api_key:
+    file: ./secrets/ai_api_key

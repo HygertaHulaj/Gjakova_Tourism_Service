@@ -1,0 +1,312 @@
+/*
+ * StackNova Tourism — design tokens.
+ *
+ * Warm ivory, wine and espresso from the editorial redesign.
+ * Existing utility names resolve to the same semantic palette across all workspaces.
+ * Fonts are self-hosted (OFL, @fontsource), latin + latin-ext subsets only, so the CSP can stay 'self'.
+ */
+@import '@fontsource/alegreya/latin-500.css';
+@import '@fontsource/alegreya/latin-ext-500.css';
+@import '@fontsource/alegreya/latin-700.css';
+@import '@fontsource/alegreya/latin-ext-700.css';
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-ext-400.css';
+@import '@fontsource/alegreya-sans/latin-500.css';
+@import '@fontsource/alegreya-sans/latin-ext-500.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+@import '@fontsource/alegreya-sans/latin-ext-700.css';
+@import 'tailwindcss';
+
+:root {
+  --sn-page: #faf7f3;
+  --sn-surface: #ffffff;
+  --sn-subtle: #f3ebe4;
+  --sn-ink: #30231f;
+  --sn-muted: #71625b;
+  --sn-border: #e5d9d0;
+  --sn-control-border: #998275;
+  --sn-brand: #82252b;
+  --sn-brand-hover: #651b23;
+  --sn-brand-soft: #f6e7e6;
+  --sn-focus: #88501f;
+  --sn-inverse-focus: #ffca89;
+  --sn-content: 82rem;
+  --sn-gutter: clamp(1rem, 3vw, 2.5rem);
+  --sn-radius-control: 0.75rem;
+  --sn-radius-card: 1.125rem;
+  --sn-radius-editorial: clamp(1rem, 2vw, 1.65rem);
+  --sn-shadow-card: 0 1px 2px rgb(56 31 21 / 0.05), 0 10px 26px rgb(56 31 21 / 0.07);
+  --sn-shadow-float: 0 6px 34px rgb(56 31 21 / 0.13);
+  --sn-visitor-nav: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@theme {
+  --color-limestone: var(--sn-page);
+  --color-limestone-deep: var(--sn-subtle);
+  --color-stone: var(--sn-border);
+  --color-stone-dark: var(--sn-control-border);
+  --color-walnut: var(--sn-ink);
+  --color-walnut-soft: var(--sn-muted);
+  --color-erenik: var(--sn-brand);
+  --color-erenik-dark: var(--sn-brand-hover);
+  --color-erenik-light: var(--sn-brand-soft);
+  --color-ochre: #9a642f;
+  --color-ochre-light: #f9eddb;
+  --color-danger: #a12b2b;
+  --color-danger-light: #fae9e6;
+  --color-success: #346040;
+  --color-success-light: #eaf2e8;
+  --color-info: #3a5674;
+  --color-info-light: #eaf0f7;
+  /* Tourism accents (V2 phase F), used alongside the Erenik and Ochre palette, never instead of it. */
+  --color-forest: #2f5a3f;
+  --color-terracotta: #b5532f;
+  --color-ivory: #faf5ec;
+  --color-gold: #a8873f;
+  --color-charcoal: #2b2724;
+
+  --font-serif: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Alegreya Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.25rem, 1.1rem + 0.65vw, 1.6rem);
+  --text-2xl: clamp(1.55rem, 1.28rem + 0.95vw, 2.15rem);
+  --text-3xl: clamp(2rem, 1.56rem + 1.35vw, 2.95rem);
+  --text-4xl: clamp(2.4rem, 1.65rem + 2.5vw, 4.3rem);
+
+  --radius-arch: 999px 999px 0.75rem 0.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--color-limestone);
+    color: var(--color-walnut);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.55;
+    /* Long file names, e-mail addresses and URLs wrap instead of widening the page on small phones. */
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--sn-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .content-shell {
+    width: min(100%, var(--sn-content));
+    margin-inline: auto;
+    padding-inline: var(--sn-gutter);
+  }
+
+  .work-surface {
+    border: 1px solid var(--sn-border);
+    border-radius: var(--sn-radius-card);
+    background: var(--sn-surface);
+    box-shadow: var(--sn-shadow-card);
+  }
+
+  .interactive-field {
+    min-height: 2.75rem;
+    min-width: 0;
+    border: 1px solid var(--sn-control-border);
+    border-radius: var(--sn-radius-control);
+    background: var(--sn-surface);
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+
+  .interactive-field:focus {
+    border-color: var(--sn-brand);
+    box-shadow: 0 0 0 3px var(--sn-brand-soft);
+  }
+
+  .interactive-field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  select:not([multiple]):is(:not([size]), [size='1']) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--sn-control-border);
+    border-radius: var(--sn-radius-control);
+    padding: 0.45rem 0.75rem;
+    background-color: var(--sn-surface);
+    color: var(--sn-ink);
+  }
+
+  @media (max-width: 40rem), (pointer: coarse) {
+    select:not([multiple]):is(:not([size]), [size='1']) {
+      font-size: max(16px, 1em);
+    }
+  }
+
+  /* Keep native form and keyboard behavior, including on browsers with a system picker. */
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    select:not([multiple]):is(:not([size]), [size='1']),
+    select:not([multiple]):is(:not([size]), [size='1'])::picker(select) {
+      appearance: base-select;
+    }
+
+    select::picker-icon {
+      flex-shrink: 0;
+      color: var(--sn-brand);
+    }
+
+    select::picker(select) {
+      box-sizing: border-box;
+      inline-size: anchor-size(inline);
+      min-inline-size: 0;
+      max-inline-size: calc(100dvw - 1rem);
+      max-block-size: min(18rem, 42dvh);
+      position-area: block-end span-inline-end;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      justify-self: start;
+      margin-block: 0.25rem;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 0.25rem;
+      border: 1px solid var(--sn-control-border);
+      border-radius: var(--sn-radius-control);
+      background: var(--sn-surface);
+      color: var(--sn-ink);
+      box-shadow: var(--sn-shadow-float);
+    }
+
+    select:not([multiple]):is(:not([size]), [size='1']) option {
+      min-block-size: 2.75rem;
+      padding: 0.5rem 0.625rem;
+      border-radius: 0.5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+
+    select option:checked {
+      background-color: var(--sn-brand-soft);
+    }
+
+    select option:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  .inverse-surface {
+    --sn-focus: var(--sn-inverse-focus);
+  }
+
+  /* The signature shape: a bridge / kulla-window arch. Used once per page, never on cards. */
+  .arch {
+    border-radius: var(--radius-arch);
+  }
+
+  /* The selected marker also changes size and stacking order. */
+  .map-pin-wrapper {
+    background: none;
+    border: none;
+  }
+  .map-pin {
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    transform-origin: center;
+    background: var(--color-erenik);
+    border: 2px solid var(--color-limestone);
+    box-shadow: 0 1px 3px rgb(47 36 29 / 0.45);
+  }
+  .map-pin::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--color-limestone);
+  }
+  .map-pin.is-business::after {
+    border-radius: 1px;
+    inset: 6px;
+  }
+  .map-pin.is-demo {
+    background: var(--color-walnut-soft);
+  }
+  .map-pin.is-selected {
+    background: var(--color-ochre);
+    transform: rotate(-45deg) scale(1.25);
+  }
+  .leaflet-marker-icon:focus-visible .map-pin {
+    outline: 3px solid var(--color-walnut);
+    outline-offset: 2px;
+  }
+  .leaflet-container {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Village and town names on the local (offline) 2D basemap. */
+.sn-place-label-wrap {
+  background: none;
+  border: 0;
+}
+.sn-place-label {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font:
+    600 12px/1.1 var(--font-sans, system-ui),
+    system-ui,
+    sans-serif;
+  color: #5a4a42;
+  text-shadow:
+    0 0 3px #fffaf1,
+    0 0 3px #fffaf1,
+    0 0 3px #fffaf1;
+  pointer-events: none;
+}
+.sn-place-label--town {
+  font-size: 14px;
+  font-weight: 700;
+  color: #30231f;
+}

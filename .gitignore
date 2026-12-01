@@ -1,0 +1,57 @@
+# Secrets / local environment — only the *.env.example templates are committed
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Production secrets, certificates and backups never enter git (ADR-43)
+secrets/*
+!secrets/README.md
+certs/*
+!certs/README.md
+backups/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+playwright-report/
+
+# Runtime data (Docker uses named volumes for these)
+backend/media/
+private_media/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large or generated artefacts never belong in git (exports, decks, recordings, dumps)
+*.pptx
+*.webm
+*.mp4
+*.sql.gz
+*.dump
+output/
+tmp/
+
+# Municipal source material (publication rights under review; originals kept out of git)
+municipal_sources/
+
+# Hosting packages (contain the database and accounts)
+hosting/

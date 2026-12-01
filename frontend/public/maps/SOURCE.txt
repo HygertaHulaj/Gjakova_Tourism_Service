@@ -1,0 +1,17 @@
+Central Gjakova geographic extract. Copyright OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+Source: https://api.openstreetmap.org/api/0.6/map?bbox=20.424,42.375,20.437,42.384
+Derived GeoJSON includes highway ways and closed building ways outside multipolygon relations. IDs, contributor metadata and unrelated tags omitted. No explicit metric heights were available for included buildings.
+The next-phase extract also retains mapped park outlines, river centreline, road classification and 25 positive building:levels values. The city view renders its vector tiles locally from this GeoJSON. No public raster tile downloads are used by this mode. Building height uses mapped metres if present, then mapped floors times 3 metres, then a uniform 6-metre illustrative height. Floor conversion and fallback are visualization assumptions. Attribution and ODbL: https://www.openstreetmap.org/copyright
+
+Regional extract (gjakova-region.geojson). Copyright OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+Source: Overpass API, OSM base 2026-11-30T14:53:58Z; bounding box 42.30,20.38 to 42.41,20.58 (Gjakova with Fshaj, Kusar and Shkugza). Downloaded 30 November 2026.
+Contains classified roads, tracks, rivers, streams, lakes and the names of towns, villages, hamlets and suburbs only; IDs and contributor metadata omitted; lines simplified to about 2 m. Built with infrastructure/maps/build_region_basemap.py. Used by the 2D map when online tiles are unavailable (no 3D outside the central extract).
+
+Regional 3D data (gjakova-3d.geojson). Copyright OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+Source: central extract (see SOURCE.txt) + Overpass API, OSM base 2026-11-30T14:53:58Z, 2026-11-30T19:42:21Z. Bounding box 42.30,20.38 to 42.41,20.58. Downloaded 30 November 2026.
+The detailed central extract is included unchanged; around it: building outlines (levels/height only where mapped), classified roads, tracks, rivers, streams, lakes, parks and forests. Unmapped building heights use the same illustrative default as the old town (2 floors x 3 m). Built with infrastructure/maps/build_3d_basemap.py.
+
+Terrain tiles (terrain/{z}/{x}/{y}.png, Terrarium encoding, zoom 8-13, bounds [20.35, 42.28, 20.61, 42.43]).
+Source: Copernicus DEM GLO-30 tile N42 E020 (https://copernicus-dem-30m.s3.amazonaws.com/), downloaded 30 November 2026. Elevation range in the covered area: 297.5-997.0 m.
+Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+It is a 30 m digital SURFACE model (forests and large buildings are part of the height, smoothed); small slopes, steps and the canyon walls are approximate. Built with infrastructure/maps/build_terrain_tiles.py.

@@ -1,0 +1,18 @@
+# Layer after docker-compose.test.yml with project stacknova-concept-preview.
+services:
+  backend:
+    environment:
+      PUBLIC_BASE_URL: http://localhost:5184
+      CORS_ORIGINS: http://localhost:5184
+    volumes:
+      - ./tmp/stacknova-concept-preview/media:/data/media
+      - ./tmp/stacknova-concept-preview/private-media:/data/private-media
+      - ./tmp/stacknova-concept-preview/assets:/concept-assets:ro
+  frontend:
+    environment:
+      VITE_CONCEPT_PREVIEW: "true"
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--config", "vite.concept-preview.config.ts"]
+    volumes:
+      - ./frontend/vite.concept-preview.config.ts:/app/vite.concept-preview.config.ts:ro
+    ports: !override
+      - "127.0.0.1:5184:5180"

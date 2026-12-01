@@ -1,0 +1,12 @@
+# Layer after docker-compose.test.yml with project stacknova-rehearsal.
+services:
+  backend:
+    environment:
+      PUBLIC_BASE_URL: http://localhost:5183
+      CORS_ORIGINS: http://localhost:5183
+    volumes:
+      - ./tmp/stacknova-rehearsal/media:/data/media
+      - ./tmp/stacknova-rehearsal/private_media:/data/private-media
+  frontend:
+    ports: !override
+      - "127.0.0.1:5183:5180"

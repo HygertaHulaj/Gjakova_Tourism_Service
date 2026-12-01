@@ -1,0 +1,14 @@
+# Runtime dependencies (exact pins). Each phase adds only what it needs, with the reason.
+fastapi==0.162.7            # HTTP API framework
+uvicorn[standard]==0.54.0   # ASGI server
+pydantic==2.14.3            # validation (pulled in by FastAPI; pinned for reproducibility)
+pydantic-settings==2.16.3   # typed settings from environment variables
+sqlalchemy[asyncio]==2.1.8  # ORM and query builder (Phase 2)
+asyncpg==0.32.0             # async PostgreSQL driver (Phase 2)
+alembic==1.20.1             # schema migrations (Phase 2)
+bcrypt==5.0.0               # staff password hashing (Phase 4, ADR-28); was installed but missing here until Phase 14
+tzdata==2026.6              # IANA time zones on Windows/slim images: opening hours use Europe/Belgrade (Phase 3)
+pillow==13.0.0              # image validation, EXIF/GPS stripping, WebP variants for place photos (Phase 6)
+python-multipart==0.0.33    # multipart form parsing for photo uploads (Phase 6)
+segno==1.6.6                # QR code generation, SVG/PNG, pure Python, no dependencies (Phase 8)
+httpx==0.28.1               # HTTP client for the AI provider adapter, no vendor SDK (Phase 11, ADR-13/40)

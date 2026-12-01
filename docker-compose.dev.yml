@@ -1,0 +1,100 @@
+# Layer on docker-compose.yml so the existing PostgreSQL volume and project are retained.
+x-dev-database: &dev-database
+  POSTGRES_DB: ${POSTGRES_DB:-stacknova}
+  POSTGRES_USER: ${POSTGRES_USER:-stacknova}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+  POSTGRES_HOST: db
+  ENVIRONMENT: development
+  COOKIE_SECURE: "false"
+  AI_PROVIDER: disabled
+
+x-backend-mounts: &backend-mounts
+  - ./backend/app:/app/app:ro
+  - ./backend/alembic:/app/alembic:ro
+  - ./backend/alembic.ini:/app/alembic.ini:ro
+  - ./infrastructure/development:/dev-tools:ro
+
+services:
+  db:
+    ports: !reset []
+    networks: [internal]
+
+  migrate:
+    image: stacknova-backend:dev
+    build:
+      context: ./backend
+      target: runtime
+    environment: *dev-database
+    volumes: *backend-mounts
+    networks: [internal]
+    entrypoint: ["python", "/dev-tools/with_database.py"]
+    command: ["migrate"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    image: stacknova-backend:dev
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      <<: *dev-database
+      PUBLIC_BASE_URL: http://localhost:5180
+      # The same development site under either local name (localhost or 127.0.0.1).
+      CORS_ORIGINS: http://localhost:5180,http://127.0.0.1:5180
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/alembic:/app/alembic:ro
+      # Municipal originals (documents, photographs), read-only, for the municipal import.
+      - ./municipal_sources:/municipal-sources:ro
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+      - ./infrastructure/development:/dev-tools:ro
+      - ./backend/media:/data/media
+      - ./backend/private_media:/data/private-media
+    networks: [internal]
+    entrypoint: ["python", "/dev-tools/with_database.py"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8010", "--reload", "--reload-dir", "/app/app"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    image: stacknova-frontend:dev
+    build:
+      context: ./frontend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8010
+      VITE_USE_POLLING: "true"
+      # .\scripts\showcase.ps1 -OfflineMap sets this: the 2D map then uses the local OSM extract (no internet).
+      VITE_MAP_LOCAL_EXTRACT: ${STACKNOVA_OFFLINE_MAP:-false}
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+      - ./frontend/index.html:/app/index.html:ro
+      - ./frontend/vite.config.ts:/app/vite.config.ts:ro
+      - ./frontend/tsconfig.json:/app/tsconfig.json:ro
+      - ./frontend/tsconfig.app.json:/app/tsconfig.app.json:ro
+      - ./frontend/tsconfig.node.json:/app/tsconfig.node.json:ro
+      - ./frontend/env.d.ts:/app/env.d.ts:ro
+      - ./frontend/eslint.config.ts:/app/eslint.config.ts:ro
+      - ./frontend/.prettierrc.json:/app/.prettierrc.json:ro
+    ports:
+      - "127.0.0.1:5180:5180"
+    networks: [internal, web]
+    healthcheck:
+      test: ["CMD", "node", "-e", "Promise.all(['/','/api/v1/health/ready'].map(async p => {if (!(await fetch('http://127.0.0.1:5180' + p)).ok) throw Error(p)})).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  internal:
+    internal: true
+  web:

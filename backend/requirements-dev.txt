@@ -1,0 +1,7 @@
+# Development and test tools (exact pins).
+-r requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.5.0
+ruff==0.17.5                # lint + format
+mypy==2.4.1                 # static type checks
+pre-commit==4.7.0           # git hooks: gitleaks secret scan, ruff

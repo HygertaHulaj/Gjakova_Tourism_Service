@@ -1,0 +1,53 @@
+# Run only as a separate project (scripts/dev.ps1 chooses stacknova-checks).
+name: stacknova-checks
+
+services:
+  db:
+    container_name: !reset null
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data
+    restart: "no"
+
+  backend:
+    environment:
+      PUBLIC_BASE_URL: http://localhost:5182
+      CORS_ORIGINS: http://localhost:5182
+      STACKNOVA_DISPOSABLE_DATABASE: "1"
+    volumes:
+      - ./tmp/stacknova-checks/media:/data/media
+      - ./tmp/stacknova-checks/private_media:/data/private-media
+
+  frontend:
+    environment:
+      VITE_MAP_LOCAL_EXTRACT: "true"
+    ports: !override
+      - "127.0.0.1:5182:5180"
+
+  backend-tests:
+    profiles: [tools]
+    image: stacknova-backend:dev-tests
+    build:
+      context: ./backend
+      target: test-deps
+    working_dir: /app
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-stacknova}
+      POSTGRES_USER: ${POSTGRES_USER:-stacknova}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      STACKNOVA_DISPOSABLE_DATABASE: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/alembic:/app/alembic:ro
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+      - ./backend/pyproject.toml:/app/pyproject.toml:ro
+      - ./backend/tests:/app/tests:ro
+      - ./infrastructure/development:/dev-tools:ro
+    networks: [internal]
+    entrypoint: ["python", "/dev-tools/with_database.py"]
+    command: ["pytest", "-q", "-o", "cache_dir=/tmp/pytest-cache"]
+    depends_on:
+      db:
+        condition: service_healthy

@@ -1,0 +1,16 @@
+# Security headers for every response from the web server (ADR-43). Included per location, because a location
+# that adds any header would otherwise drop headers set at server level.
+#
+# Content-Security-Policy:
+#  - scripts only from our own origin (the built app has no inline scripts);
+#  - inline style attributes are needed by Leaflet and Vue's style bindings;
+#  - images: our origin, data:/blob: (3D textures, map markers) and the map tile server (${MAP_TILE_ORIGIN});
+#  - connections: our origin and blob:/data: (the 3D viewer loads embedded textures this way, ADR-38).
+# HSTS without includeSubDomains: other municipal subdomains may not all serve HTTPS.
+add_header Strict-Transport-Security "max-age=31536000" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "DENY" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()" always;
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${MAP_TILE_ORIGIN}; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;

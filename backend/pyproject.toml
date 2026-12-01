@@ -1,0 +1,40 @@
+# Tool configuration for the backend. Dependencies are pinned in requirements*.txt.
+[project]
+name = "stacknova-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, bandit-style security, async pitfalls
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "S", "ASYNC", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]  # same import order whether ruff runs from backend/ or the repo root
+known-third-party = ["alembic"]  # the PyPI package, not the local backend/alembic/ migrations folder
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S311", "ASYNC240", "RUF001"]  # asserts, fixed test passwords, seeded random, exact en dashes shown to visitors
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+exclude = ["alembic/"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
